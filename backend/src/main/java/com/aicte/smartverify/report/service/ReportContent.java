@@ -37,5 +37,14 @@ public class ReportContent {
  private void appendFindings(List<String> lines,long applicationId) {
   lines.add("ANOMALIES AND EVIDENCE");
   lines.add("Findings support human review; advisory findings are not final decisions.");
+  var findings=anomalies.list(applicationId,null);
+  lines.add("Saved findings: "+findings.size());
+  if(findings.isEmpty()) lines.add("No saved findings. This does not establish that all checks were run.");
+  for(var item:findings) {
+   lines.add("Finding #"+item.id()+" | "+item.severity()+" | "+item.status()+" | "+(item.advisory()?"AI advisory":"Rule finding"));
+   lines.add("Field: "+item.field()+" | Type: "+item.type());
+   lines.add("Saved evidence: "+Objects.toString(item.evidence(),"Not recorded"));
+   for(var doc:item.documents()) lines.add("Source document #"+doc.documentId()+" | Version "+doc.versionNumber()+" (#"+doc.versionId()+")");
+  }
  }
 }
