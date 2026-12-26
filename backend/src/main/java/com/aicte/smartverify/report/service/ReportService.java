@@ -32,6 +32,7 @@ public class ReportService {
   return new Download(name,bytes);
  }
  private void recordExport(ValidationReport report,Long actor,Instant now,String name,long size,Authentication authentication) {
+  audit.log(report.getApplicationId(),AuditAction.REPORT_EXPORTED,"Prepared PDF report #"+report.getId()+" for export",authentication);
   exports.save(ReportExport.builder().report(report).actorUserId(actor).generatedAt(now).fileName(name).byteSize(size).build());
  }
 }
