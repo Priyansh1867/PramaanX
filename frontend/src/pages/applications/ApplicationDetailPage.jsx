@@ -1,3 +1,5 @@
+import ReviewerDecisionPanel from '../../components/applications/ReviewerDecisionPanel.jsx';
+import ExportReportButton from '../../components/applications/ExportReportButton.jsx';
 import VerificationHistoryPanel from '../../components/applications/VerificationHistoryPanel.jsx';
 import useWorkspaceParams from '../../hooks/useWorkspaceParams.js';
 import CompliancePanel from '../../components/applications/CompliancePanel.jsx';
@@ -49,6 +51,8 @@ export default function ApplicationDetailPage() {
         <div className="col-12"><dt>Description</dt><dd className="application-description">{application.description || 'No description provided.'}</dd></div>
       </dl>
     </div>
+    {['ADMIN', 'OFFICER'].includes(user.role) && <ExportReportButton key={application.id} applicationId={application.id} />}
+    {['ADMIN', 'OFFICER'].includes(user.role) && <ReviewerDecisionPanel application={application} />}
     <ApplicationSections value={tab} onChange={setTab} />
     <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} tabIndex={0}>
       {tab === 'documents' ? <DocumentUploadPanel key={application.id} applicationId={application.id} onUploaded={() => { setRefreshKey((value) => value + 1); announceActivityChange(); }} />
