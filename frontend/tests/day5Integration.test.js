@@ -54,23 +54,13 @@ test('review read endpoints preserve cancellation and extraction is never run by
   assert.deepEqual(seen,['/applications/7/extractions','/verification/8/history','/compliance/7']);
 });
 
-test('stored-file verification retrieves authorized bytes and never sends test QR or checkedBy overrides', async () => {
-  const controller = new AbortController();
-  const blob = new Blob(['saved-document'], {type:'application/pdf'});
-  const api = createReviewApi({
-    get: async (url,config) => { assert.equal(url,'/documents/8/download'); assert.equal(config.responseType,'blob'); assert.equal(config.signal,controller.signal); return {data:blob}; },
-    post: async (url,body,config) => {
-      assert.equal(url,'/verification/8/upload');
-      assert.ok(body instanceof FormData);
-      assert.deepEqual([...body.keys()],['applicationId','file']);
-      assert.equal(body.get('applicationId'),'7');
-      assert.equal(body.get('file').name,'noc.pdf');
-      assert.equal(await body.get('file').text(),'saved-document');
-      assert.equal(config.signal,controller.signal);
-      return wrap({id:9,status:'MANUAL_REVIEW_REQUIRED'});
-    },
-  });
-  assert.equal((await api.verifyStored(7,{id:8,originalFilename:'noc.pdf'},{signal:controller.signal})).status,'MANUAL_REVIEW_REQUIRED');
+test('stored-file verification sends only the document id and no client file or overrides', async () => {
+  const api = createReviewApi({ post: async (url,body) => {
+    assert.equal(url,'/verification/8/stored');
+    assert.equal(body,undefined);
+    return wrap({id:9,status:'MANUAL_REVIEW_REQUIRED'});
+  } });
+  assert.equal((await api.verifyStored({id:8})).status,'MANUAL_REVIEW_REQUIRED');
 });
 
 test('extraction action uses M2 POST contract without inventing field updates or identity fields', async () => {

@@ -41,6 +41,7 @@ public class ApplicationDocumentSnapshotProvider {
                         .findFirstByDocumentIdAndDocumentVersionIdOrderByCreatedAtDescIdDesc(document.getId(), v.getId()))
                 .orElse(null);
         ComplianceDocumentDto dto = ComplianceDocumentDto.from(document, data, LocalDate.now());
-        return new DocumentSnapshot(dto.documentId(), dto.documentTypeCode(), dto.expiryDate(), false);
+        return new DocumentSnapshot(dto.documentId(), dto.documentTypeCode(), dto.expiryDate(), false,
+                version.map(DocumentVersion::getCreatedAt).orElse(null));
     }
 }

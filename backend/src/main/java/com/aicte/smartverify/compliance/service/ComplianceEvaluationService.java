@@ -42,6 +42,15 @@ public class ComplianceEvaluationService {
         recordRepository.findByApplicationIdOrderByCreatedAtDesc(applicationId)
                 .forEach(r -> latest.putIfAbsent(r.getDocumentId(), r));
 
+        // A check made before the current file was uploaded says nothing about that file.
+        for (DocumentSnapshot d : documents) {
+            VerificationRecord record = latest.get(d.documentId());
+            if (record != null && d.uploadedAt() != null && record.getCreatedAt() != null
+                    && record.getCreatedAt().isBefore(d.uploadedAt())) {
+                latest.remove(d.documentId());
+            }
+        }
+
         Map<ComplianceRule, RuleOutcome> outcomes = new LinkedHashMap<>();
         for (ComplianceRule rule : rules) {
             outcomes.put(rule, evaluateRule(rule, documents, latest));
