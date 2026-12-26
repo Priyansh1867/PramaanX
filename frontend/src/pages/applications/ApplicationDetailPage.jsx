@@ -1,3 +1,4 @@
+import ManualReviewBadge from '../../components/applications/ManualReviewBadge.jsx';
 import ReviewerDecisionPanel from '../../components/applications/ReviewerDecisionPanel.jsx';
 import ExportReportButton from '../../components/applications/ExportReportButton.jsx';
 import VerificationHistoryPanel from '../../components/applications/VerificationHistoryPanel.jsx';
@@ -40,7 +41,7 @@ export default function ApplicationDetailPage() {
 
   return <section aria-labelledby="page-title">
     {back}<p className="eyebrow mt-4">APPLICATION #{application.id}</p>
-    <div className="d-flex flex-wrap align-items-center gap-3 mb-3"><h1 id="page-title" className="mb-0">{application.title}</h1><StatusBadge status={application.status} /></div>
+    <div className="d-flex flex-wrap align-items-center gap-3 mb-3"><h1 id="page-title" className="mb-0">{application.title}</h1><StatusBadge status={application.status} />{['ADMIN', 'OFFICER'].includes(user.role) && <ManualReviewBadge key={`${application.id}-${refreshKey}`} applicationId={application.id} />}</div>
     {location.state?.created && <div className="alert alert-success" role="status">Application draft created.</div>}
     <div className="surface p-4 mb-4"><h2 className="h5 mb-3">Application overview</h2>
       <dl className="row application-metadata mb-0">
@@ -57,7 +58,7 @@ export default function ApplicationDetailPage() {
     <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} tabIndex={0}>
       {tab === 'documents' ? <DocumentUploadPanel key={application.id} applicationId={application.id} onUploaded={() => { setRefreshKey((value) => value + 1); announceActivityChange(); }} />
         : tab === 'anomalies' ? (['ADMIN', 'OFFICER'].includes(user.role) ? <><p className="small text-secondary">Automated findings support reviewer decisions. AI-derived findings, where present, are advisory.</p><AnomalyList key={application.id} id={application.id} onChanged={announceActivityChange} /></> : <StatePanel title="Reviewer access required" message="Anomaly review is available to Officer and Admin accounts." />)
-        : tab === 'compliance' ? <CompliancePanel key={application.id} applicationId={application.id} />
+        : tab === 'compliance' ? <CompliancePanel key={application.id} applicationId={application.id} onEvaluated={() => setRefreshKey((value) => value + 1)} />
         : tab === 'verification' ? <VerificationHistoryPanel key={application.id} applicationId={application.id} />
         : tab === 'extraction' ? <ExtractionReviewPanel key={application.id} applicationId={application.id} />
         : tab === 'audit' ? <AuditTimeline key={application.id} applicationId={application.id} refreshKey={refreshKey} />
