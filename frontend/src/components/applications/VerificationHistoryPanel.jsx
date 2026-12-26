@@ -10,7 +10,7 @@ import useResource from '../../hooks/useResource.js';
 import StatePanel from '../StatePanel.jsx';
 import DocumentPicker from './DocumentPicker.jsx';
 
-function History({ applicationId, document }) {
+function History({ document }) {
   const load = useCallback((signal) => api.history(document.id, { signal }), [document.id]);
   const history = useResource(load);
   const [pending, setPending] = useState(false);
@@ -20,7 +20,7 @@ function History({ applicationId, document }) {
   async function verify() {
     if (pending) return;
     setPending(true); setMessage(''); controller.current = new AbortController();
-    try { await api.verifyStored(applicationId, document, { signal: controller.current.signal }); history.retry(); announceActivityChange(); }
+    try { await api.verifyStored(document, { signal: controller.current.signal }); history.retry(); announceActivityChange(); }
     catch (error) { if (!controller.current.signal.aborted) setMessage(getResourceError(error).message); }
     finally { setPending(false); }
   }
@@ -44,6 +44,6 @@ export default function VerificationHistoryPanel({ applicationId }) {
     {documents.status === 'loading' ? <StatePanel title="Loading documents" message="Getting available documents..." loading />
       : documents.status === 'error' ? <StatePanel title="Documents unavailable" message={getResourceError(documents.error).message} error onRetry={documents.retry} />
         : !document ? <StatePanel title="Upload a document first" message="Verification checks are linked to saved documents." />
-          : <><DocumentPicker documents={documents.data} value={document.id} onChange={(id) => setParams((current) => { const next = new URLSearchParams(current); next.set('doc', id); return next; }, { replace: true })} /><History key={document.id} applicationId={applicationId} document={document} /></>}
+          : <><DocumentPicker documents={documents.data} value={document.id} onChange={(id) => setParams((current) => { const next = new URLSearchParams(current); next.set('doc', id); return next; }, { replace: true })} /><History key={document.id} document={document} /></>}
   </section>;
 }

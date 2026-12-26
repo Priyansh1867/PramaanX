@@ -47,7 +47,7 @@ public record ComplianceDocumentDto(
                 data != null ? data.getExtractionStatus() : ExtractionStatus.PENDING,
                 readable,
                 lowConfidence,
-                data != null ? data.getConfidenceScore() : 0.0,
+                data != null ? data.getConfidenceScore() : Double.valueOf(0.0),
                 issue,
                 expiry,
                 isExpired,

@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import DocumentDownload from './DocumentDownload.jsx';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import api from '../../api/activityApi.js';
@@ -65,6 +66,6 @@ export default function DocumentUploadPanel({ applicationId, onUploaded }) {
     <div className="mt-3">{documents.status === 'loading' ? <p role="status">Loading documents...</p>
       : documents.status === 'error' ? <StatePanel title="Documents could not be loaded" message={getResourceError(documents.error).message} error onRetry={documents.retry} />
         : documents.data.length === 0 ? <p className="text-secondary">No documents uploaded yet.</p>
-          : <ul className="list-group">{documents.data.map((doc) => <li key={doc.id} className="list-group-item d-flex flex-wrap justify-content-between gap-2"><div><strong className="document-filename">{doc.originalFilename}</strong><span className="d-block small text-secondary">{doc.documentTypeCode} / Version {doc.currentVersion}</span></div><div className="d-flex flex-wrap align-items-center gap-3"><span className="small">{doc.status}</span><DocumentDownload document={doc} /></div></li>)}</ul>}</div>
+          : <ul className="list-group">{documents.data.map((doc) => <li key={doc.id} className="list-group-item d-flex flex-wrap justify-content-between gap-2"><div><strong className="document-filename">{doc.originalFilename}</strong><span className="d-block small text-secondary">{doc.documentTypeCode} / Version {doc.currentVersion}</span></div><div className="d-flex flex-wrap align-items-center gap-3"><span className="small">{doc.status}</span><Link className="btn btn-sm btn-outline-secondary" to={`/applications/${applicationId}?tab=verification&doc=${doc.id}`}>Verification history</Link><DocumentDownload document={doc} /></div></li>)}</ul>}</div>
   </section>;
 }
