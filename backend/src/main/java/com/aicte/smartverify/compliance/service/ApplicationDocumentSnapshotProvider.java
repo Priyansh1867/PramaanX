@@ -41,7 +41,9 @@ public class ApplicationDocumentSnapshotProvider {
                         .findFirstByDocumentIdAndDocumentVersionIdOrderByCreatedAtDescIdDesc(document.getId(), v.getId()))
                 .orElse(null);
         ComplianceDocumentDto dto = ComplianceDocumentDto.from(document, data, LocalDate.now());
-        return new DocumentSnapshot(dto.documentId(), dto.documentTypeCode(), dto.expiryDate(), false,
+        return new DocumentSnapshot(dto.documentId(), dto.documentTypeCode(), dto.expiryDate(),
+                // A missing date is only trusted if the file was read well or a person checked it.
+                dto.manualReviewRequired() && (data == null || !data.isManuallyEdited()),
                 version.map(DocumentVersion::getCreatedAt).orElse(null));
     }
 }

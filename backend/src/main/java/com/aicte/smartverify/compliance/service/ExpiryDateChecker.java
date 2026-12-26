@@ -25,7 +25,8 @@ public class ExpiryDateChecker {
     }
 
     public RuleOutcome check(ComplianceRule rule, List<DocumentSnapshot> documents) {
-        List<DocumentSnapshot> relevant = documents.stream()
+        List<DocumentSnapshot> relevant = (documents == null ? List.<DocumentSnapshot>of() : documents).stream()
+                .filter(java.util.Objects::nonNull)
                 .filter(d -> d.isOfType(rule.getRequiredDocumentType()))
                 .toList();
         if (relevant.isEmpty()) {
