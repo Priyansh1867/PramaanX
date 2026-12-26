@@ -15,6 +15,7 @@ export function createReviewApi(api = client) {
     async summary(applicationId, { signal } = {}) { return unwrapResource(await api.get(`/compliance/${recordId(applicationId)}/summary`, { signal })); },
     async runCompliance(applicationId) { return unwrapResource(await api.post(`/compliance/${recordId(applicationId)}/run`, undefined, { timeout: 120000 })); },
     async verifyStored(document, { signal } = {}) { return unwrapResource(await api.post(`/verification/${recordId(document.id)}/stored`, undefined, { signal, timeout: 120000 })); },
+    async reviewQueue({ signal } = {}) { return unwrapList(await api.get('/verification/manual-review-queue', { signal })); },
     async history(documentId, { signal } = {}) { return unwrapList(await api.get(`/verification/${recordId(documentId)}/history`, { signal })); },
   };
 }
