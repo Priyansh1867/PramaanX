@@ -46,7 +46,7 @@ test('review read endpoints preserve cancellation and extraction is never run by
   const controller = new AbortController();
   const seen = [];
   const api = createReviewApi({ get: async (url,config) => {
-    assert.equal(config.signal,controller.signal); seen.push(url); return wrap([]);
+    assert.equal(config.signal,controller.signal); seen.push(url); return wrap(url.startsWith('/compliance') ? { items: [] } : []);
   } });
   await api.extractions(7,{signal:controller.signal});
   await api.history(8,{signal:controller.signal});
