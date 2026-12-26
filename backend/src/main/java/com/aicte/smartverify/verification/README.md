@@ -19,3 +19,11 @@ Checks a submitted document against an authorised source (QR code, digital signa
 - An unavailable source is never treated as VERIFIED.
 - Every check records the source, timestamp and result.
 - Results are advisory. Authorised officials make the final decision.
+
+## Endpoints used by the screens
+- `POST /api/verification/{documentId}/stored`: check the uploaded file (ownership checked).
+- `GET /api/verification/{documentId}/history`: history tab.
+- `GET /api/verification/manual-review-queue`: review queue (ADMIN, OFFICER).
+
+## Limits
+- QR codes are read from PNG and JPG only; PDFs go to manual review.
