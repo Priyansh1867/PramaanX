@@ -38,6 +38,10 @@ public interface ComplianceResultRepository extends JpaRepository<ComplianceResu
             + "where r.applicationId = :applicationId group by r.status")
     List<Object[]> countGroupedByStatus(@Param("applicationId") Long applicationId);
 
+    /** Results in one state across all applications, for the manual-review queue. */
+    @Query("select r from ComplianceResult r join fetch r.rule where r.status = :status")
+    List<ComplianceResult> findWithRuleByStatus(@Param("status") ComplianceStatus status);
+
     /** Clears an application's results before a full re-evaluation. Call inside a transaction. */
     @Modifying
     @Query("delete from ComplianceResult r where r.applicationId = :applicationId")
