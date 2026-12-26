@@ -1,0 +1,14 @@
+package com.aicte.smartverify.report.entity;
+import jakarta.persistence.*;
+import lombok.*;
+import java.time.Instant;
+import org.hibernate.annotations.Immutable;
+@Entity @Immutable @Getter @Builder @NoArgsConstructor @AllArgsConstructor
+@Table(name="validation_reports", indexes=@Index(name="idx_report_application",columnList="applicationId,generatedAt"))
+public class ValidationReport {
+ @Id @GeneratedValue(strategy=GenerationType.IDENTITY) private Long id;
+ @Column(nullable=false) private Long applicationId;
+ @Column(nullable=false) private Long generatedBy;
+ @Column(nullable=false) private Instant generatedAt;
+ @Lob @Column(nullable=false,columnDefinition="LONGBLOB") private byte[] pdf;
+}
