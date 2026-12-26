@@ -6,6 +6,7 @@ import com.aicte.smartverify.compliance.service.ApplicationDocumentSnapshotProvi
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.RequestParam;
 import com.aicte.smartverify.compliance.dto.ComplianceReportResponse;
+import com.aicte.smartverify.compliance.dto.ComplianceSummary;
 import com.aicte.smartverify.compliance.dto.EvaluationRequest;
 import com.aicte.smartverify.compliance.service.ComplianceReportService;
 import com.aicte.smartverify.compliance.service.ComplianceResultService;
@@ -52,6 +53,13 @@ public class ComplianceController {
     public ResponseEntity<ApiResponse<ComplianceReportResponse>> get(
             @PathVariable("applicationId") Long applicationId) {
         return ResponseEntity.ok(ApiResponse.success(reportService.getReport(applicationId)));
+    }
+
+    @GetMapping("/{applicationId}/summary")
+    @PreAuthorize("hasAnyRole('ADMIN','OFFICER')")
+    public ResponseEntity<ApiResponse<ComplianceSummary>> summary(
+            @PathVariable("applicationId") Long applicationId) {
+        return ResponseEntity.ok(ApiResponse.success(reportService.getReport(applicationId).summary()));
     }
 
     @PostMapping("/{applicationId}/evaluate")
